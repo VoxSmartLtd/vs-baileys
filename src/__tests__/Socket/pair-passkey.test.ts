@@ -19,7 +19,7 @@ import {
 	sha256
 } from '../../Utils'
 import type { ILogger } from '../../Utils/logger'
-import { getBinaryNodeChild, getBinaryNodeChildBuffer, type BinaryNode } from '../../WABinary'
+import { type BinaryNode, getBinaryNodeChild, getBinaryNodeChildBuffer } from '../../WABinary'
 
 const BROWSER: [string, string, string] = ['Test', 'Chrome', '1.0']
 const silentLogger = { warn: () => {}, debug: () => {} } as unknown as ILogger
@@ -181,6 +181,7 @@ describe('passkey pairing', () => {
 		for (let i = 0; i < 5; i++) {
 			codeBytes[i] = (primary.primaryNonce[i] ?? 0) ^ (digest[i] ?? 0)
 		}
+
 		const encodedCode = bytesToCrockford(codeBytes)
 		const expectedCode = `${encodedCode.slice(0, 4)}-${encodedCode.slice(4)}`
 
