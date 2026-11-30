@@ -234,6 +234,23 @@ describe('passkey pairing', () => {
 		expect(h.emittedOf('pairing.passkey-confirmation')[0]?.skipHandoffUX).toBe(false)
 	})
 
+	it('sends only the WebAuthnResponse fields, dropping extras a browser toJSON() adds', async () => {
+		const h = makeHarness()
+		const browserJson = {
+			...sampleWebAuthnResponse,
+			authenticatorAttachment: 'cross-platform',
+			clientExtensionResults: {},
+			response: { ...sampleWebAuthnResponse.response, userHandle: undefined, transports: ['hybrid'] }
+		} as unknown as WebAuthnResponse
+
+		await h.passkey.sendPasskeyResponse(browserJson)
+
+		const { prologue } = decodePrologue(h.sentOf('passkey_prologue')[0]!)
+		expect(JSON.parse(getBinaryNodeChildBuffer(prologue, 'webauthn_assertion')!.toString())).toEqual(
+			sampleWebAuthnResponse
+		)
+	})
+
 	it('falls back to fetching options when the notification cannot be parsed', async () => {
 		const h = makeHarness()
 		// notification has a child of the wrong tag -> parse fails -> getPasskeyRequestOptions() succeeds

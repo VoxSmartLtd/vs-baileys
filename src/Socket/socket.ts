@@ -1047,6 +1047,12 @@ export const makeSocket = (config: SocketConfig) => {
 		ev.emit('connection.update', { receivedPendingNotifications: true })
 	})
 
+	// the QR has been scanned and the server now waits on the passkey ceremony; rotating QRs would
+	// end the socket once the refs run out and abort the ceremony mid-flight
+	ev.on('pairing.passkey-request', () => {
+		clearTimeout(qrTimer)
+	})
+
 	// update credentials when required
 	ev.on('creds.update', update => {
 		const name = update.me?.name

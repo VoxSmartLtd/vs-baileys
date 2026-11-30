@@ -162,7 +162,20 @@ export const makePasskeyPairing = ({ authState, ev, query, browser, logger }: Pa
 	 * generated companion ephemeral identity and (when a valid handoff key exists) a handoff proof.
 	 */
 	const sendPasskeyResponse = async (passkeyResp: WebAuthnResponse) => {
-		const marshaledResp = Buffer.from(JSON.stringify(passkeyResp), 'utf-8')
+		// mirror whatsmeow's WebAuthnResponse exactly: browser toJSON() output carries extra fields
+		// (clientExtensionResults, authenticatorAttachment) that WhatsApp's own client never sends
+		const assertion: WebAuthnResponse = {
+			id: passkeyResp.id,
+			rawId: passkeyResp.rawId,
+			type: passkeyResp.type,
+			response: {
+				clientDataJSON: passkeyResp.response.clientDataJSON,
+				authenticatorData: passkeyResp.response.authenticatorData,
+				signature: passkeyResp.response.signature,
+				userHandle: passkeyResp.response.userHandle ?? null
+			}
+		}
+		const marshaledResp = Buffer.from(JSON.stringify(assertion), 'utf-8')
 		const companionRef = await getCompanionRef()
 
 		const companionEphemeralKeyPair = Curve.generateKeyPair()
